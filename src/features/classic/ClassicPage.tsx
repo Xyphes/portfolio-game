@@ -59,8 +59,6 @@ const copy = {
     pagination: 'Navigation entre les catégories',
     previousCategory: 'Catégorie précédente',
     nextCategory: 'Catégorie suivante',
-    copyLink: 'Copier le lien',
-    linkCopied: 'Lien copié',
     milestone: 'Recommandation professionnelle',
     metaTitle: 'Willy Somkhit — Ingénieur logiciel | Portfolio',
   },
@@ -99,8 +97,6 @@ const copy = {
     pagination: 'Category navigation',
     previousCategory: 'Previous category',
     nextCategory: 'Next category',
-    copyLink: 'Copy link',
-    linkCopied: 'Link copied',
     milestone: 'Professional recommendation',
     metaTitle: 'Willy Somkhit — Software Engineer | Portfolio',
   },
@@ -181,11 +177,9 @@ export function ClassicPage() {
   const [activeSectionId, setActiveSectionId] = useState<SectionId>(() => getHashSection() ?? 'about')
   const [activeInterestId, setActiveInterestId] = useState(() => portfolio.interests[0]?.id ?? '')
   const [activeMediaIndex, setActiveMediaIndex] = useState(0)
-  const [isLinkCopied, setIsLinkCopied] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
   const mobileRibbonRef = useRef<HTMLElement>(null)
   const carouselPointerStartX = useRef<number | null>(null)
-  const linkCopyResetTimer = useRef<number | null>(null)
   const sectionSwipeStart = useRef<{
     pointerId: number
     x: number
@@ -269,21 +263,6 @@ export function ClassicPage() {
     if (horizontalDistance > 0 && previousSection) selectSection(previousSection.id)
   }
 
-  const copyCurrentLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href)
-      setIsLinkCopied(true)
-      if (linkCopyResetTimer.current !== null) window.clearTimeout(linkCopyResetTimer.current)
-      linkCopyResetTimer.current = window.setTimeout(() => setIsLinkCopied(false), 2000)
-    } catch {
-      setIsLinkCopied(false)
-    }
-  }
-
-  useEffect(() => () => {
-    if (linkCopyResetTimer.current !== null) window.clearTimeout(linkCopyResetTimer.current)
-  }, [])
-
   const activeSectionLabel = navigationItems.find(({ id }) => id === activeSectionId)?.label ?? text.about
   const activeInterest = portfolio.interests.find(({ id }) => id === activeInterestId) ?? portfolio.interests[0]
   const activeInterestMedia = activeInterest
@@ -349,17 +328,10 @@ export function ClassicPage() {
         </nav>
 
         <div className="sidebar-bottom">
+          <ContactIconLinks locale={routeLocale} className="classic-contact-dock" />
           <div className="classic-mobile-controls">
             <LanguageSwitch />
           </div>
-          <Link
-            className="mode-switch-link"
-            to={`/${routeLocale}/adventure`}
-            onClick={prepareAdventureOrientation}
-          >
-            <span className="tiny-pixels" aria-hidden="true" />
-            {text.adventure}
-          </Link>
         </div>
       </aside>
 
@@ -389,14 +361,6 @@ export function ClassicPage() {
               <span>{label}</span>
             </button>
           ))}
-          <Link
-            className="classic-ribbon-adventure"
-            to={`/${routeLocale}/adventure`}
-            onClick={prepareAdventureOrientation}
-          >
-            <ClassicIcon name="rocket" />
-            {text.adventure}
-          </Link>
         </nav>
 
         <div
@@ -438,7 +402,6 @@ export function ClassicPage() {
                     <i aria-hidden="true" />
                     {localize(portfolio.profile.availability, routeLocale)}
                   </span>
-                  <ContactIconLinks locale={routeLocale} className="about-contact-links" />
                 </div>
               </section>
               <section className="proof-callout">
@@ -739,9 +702,9 @@ export function ClassicPage() {
                 <figure className="cv-preview" aria-label={text.cvPreviewTitle}>
                   <img
                     src={cvDocument.preview[routeLocale]}
-                    alt={routeLocale === 'fr' ? 'Première page du CV de Willy Somkhit en français' : 'Second page of Willy Somkhit’s resume in English'}
+                    alt={routeLocale === 'fr' ? 'Première page du CV de Willy Somkhit en français' : 'First page of Willy Somkhit’s resume in English'}
                     width="844"
-                    height="1219"
+                    height="1194"
                     decoding="async"
                   />
                 </figure>
@@ -802,21 +765,19 @@ export function ClassicPage() {
             )}
           </nav>
 
-          <div className="classic-end-actions">
-            <Link
-              className="classic-end-adventure"
-              to={`/${routeLocale}/adventure`}
-              onClick={prepareAdventureOrientation}
-            >
-              <ClassicIcon name="rocket" />
-              <span>{text.adventure}</span>
-              <ClassicIcon name="chevron-right" />
-            </Link>
-            <button type="button" className="classic-copy-link" onClick={copyCurrentLink}>
-              <ClassicIcon name="link" />
-              <span>{isLinkCopied ? text.linkCopied : text.copyLink}</span>
-            </button>
-          </div>
+          {activeSectionId === 'contact' && (
+            <div className="classic-end-actions">
+              <Link
+                className="classic-end-adventure"
+                to={`/${routeLocale}/adventure`}
+                onClick={prepareAdventureOrientation}
+              >
+                <ClassicIcon name="rocket" />
+                <span>{text.adventure}</span>
+                <ClassicIcon name="chevron-right" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     </main>

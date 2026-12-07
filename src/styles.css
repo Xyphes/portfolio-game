@@ -612,12 +612,14 @@ a:focus-visible {
 }
 
 .contact-icon-links {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.contact-icon-links a {
+.contact-icon-links > a,
+.contact-icon-links > button {
   display: inline-flex;
   width: 44px;
   height: 44px;
@@ -626,16 +628,40 @@ a:focus-visible {
   border: 1px solid var(--line);
   background: rgba(13, 36, 24, 0.8);
   color: var(--leaf);
+  cursor: pointer;
+  font: inherit;
   text-decoration: none;
   transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
-.contact-icon-links a:hover,
-.contact-icon-links a:focus-visible {
+.contact-icon-links > a:hover,
+.contact-icon-links > a:focus-visible,
+.contact-icon-links > button:hover,
+.contact-icon-links > button:focus-visible {
   border-color: var(--gold);
   background: rgba(240, 203, 90, 0.12);
   color: var(--gold);
   transform: translateY(-2px);
+}
+
+.contact-link-emoji {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.contact-copy-feedback {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 4;
+  width: max-content;
+  max-width: 220px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  padding: 6px 8px;
+  font: 500 12px/16px 'Space Mono', monospace;
 }
 
 .contact-icon-links .classic-icon {
@@ -749,22 +775,6 @@ a:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.mode-switch-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.tiny-pixels {
-  width: 18px;
-  height: 18px;
-  border: 3px solid var(--gold);
-  box-shadow: inset 0 0 0 2px var(--night);
 }
 
 .classic-content {
@@ -932,12 +942,6 @@ a:focus-visible {
   color: #dce9bd;
   font-size: 0.92rem;
   line-height: 1.55;
-}
-
-.about-contact-links {
-  grid-column: 1;
-  justify-self: start;
-  margin-top: 14px;
 }
 
 .profile-portrait {
@@ -2978,11 +2982,6 @@ a:focus-visible {
     margin-top: 14px;
   }
 
-  .about-contact-links {
-    align-self: flex-start;
-    margin-top: 12px;
-  }
-
   .proof-callout {
     margin-bottom: 0;
   }
@@ -3011,10 +3010,6 @@ a:focus-visible {
 
   .classic-mobile-controls {
     justify-content: flex-end;
-  }
-
-  .classic-sidebar .mode-switch-link {
-    display: none;
   }
 
   .classic-topbar {
@@ -3052,8 +3047,7 @@ a:focus-visible {
     background: var(--gold);
   }
 
-  .classic-mobile-ribbon button,
-  .classic-ribbon-adventure {
+  .classic-mobile-ribbon button {
     display: inline-flex;
     min-height: 44px;
     flex: 0 0 auto;
@@ -3082,11 +3076,6 @@ a:focus-visible {
     border-color: var(--leaf);
     background: rgba(120, 212, 138, 0.13);
     color: var(--ink);
-  }
-
-  .classic-mobile-ribbon .classic-ribbon-adventure {
-    border-color: rgba(240, 203, 90, 0.4);
-    color: var(--gold);
   }
 
   .classic-scroll {
@@ -3465,9 +3454,6 @@ a:focus-visible {
     line-height: 1.25;
   }
 
-  .classic-scroll.is-about .about-contact-links {
-    margin-top: 8px;
-  }
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
@@ -3897,9 +3883,10 @@ a:focus-visible {
   min-height: 40px;
 }
 
-.contact-icon-links a {
-  width: 40px;
-  height: 40px;
+.contact-icon-links > a,
+.contact-icon-links > button {
+  width: 44px;
+  height: 44px;
   border-color: var(--line);
   border-radius: 8px;
   background: var(--panel);
@@ -3911,8 +3898,10 @@ a:focus-visible {
     transform 160ms var(--ease-out);
 }
 
-.contact-icon-links a:hover,
-.contact-icon-links a:focus-visible {
+.contact-icon-links > a:hover,
+.contact-icon-links > a:focus-visible,
+.contact-icon-links > button:hover,
+.contact-icon-links > button:focus-visible {
   border-color: rgba(120, 212, 138, 0.42);
   background: var(--surface-raised);
   color: var(--leaf);
@@ -3921,7 +3910,7 @@ a:focus-visible {
 
 /* Classic: denser navigation, wider reading surface, calmer cards. */
 .classic-shell {
-  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   background: var(--night);
 }
 
@@ -3929,6 +3918,10 @@ a:focus-visible {
   border-right-color: var(--line);
   background: rgba(7, 16, 12, 0.98);
   padding: 24px 20px;
+}
+
+.classic-contact-dock {
+  gap: 5px;
 }
 
 .brand-lockup {
@@ -4440,42 +4433,8 @@ a:focus-visible {
   color: #10150d;
 }
 
-.classic-end-adventure:active,
-.classic-copy-link:active {
+.classic-end-adventure:active {
   transform: scale(0.98);
-}
-
-.classic-copy-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-raised);
-  color: var(--ink);
-  cursor: pointer;
-  padding: 10px 14px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  transition:
-    background-color 160ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
-}
-
-.classic-copy-link:hover,
-.classic-copy-link:focus-visible {
-  border-color: var(--line-strong);
-  background: var(--panel-soft);
-}
-
-.classic-copy-link .classic-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--leaf);
 }
 
 /* Phone: retain density without shrinking text or hiding the portrait. */
@@ -4534,6 +4493,19 @@ a:focus-visible {
     padding: 12px 16px;
   }
 
+  .classic-contact-dock {
+    position: fixed;
+    right: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 20;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(7, 16, 12, 0.96);
+    padding: 6px;
+    transform: translateX(50%);
+  }
+
   .classic-shell {
     grid-template: auto minmax(0, 1fr) / 1fr;
   }
@@ -4550,8 +4522,7 @@ a:focus-visible {
     padding: 8px 12px;
   }
 
-  .classic-mobile-ribbon button,
-  .classic-ribbon-adventure {
+  .classic-mobile-ribbon button {
     min-height: 40px;
     border-color: transparent;
     border-radius: 8px;
@@ -4569,7 +4540,7 @@ a:focus-visible {
 
   .classic-scroll,
   .classic-scroll.is-interests {
-    padding: 24px 16px max(24px, env(safe-area-inset-bottom));
+    padding: 24px 16px calc(88px + env(safe-area-inset-bottom));
   }
 
   .classic-section-pagination {

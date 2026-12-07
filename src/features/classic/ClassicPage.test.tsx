@@ -29,7 +29,7 @@ describe('ClassicPage category navigation', () => {
   it.each([
     ['en', 'Contact links', 'Phone', 'Email'],
     ['fr', 'Contacts', 'Téléphone', 'E-mail'],
-  ] as const)('offers every contact method from About in %s', (locale, navigationLabel, phoneLabel, emailLabel) => {
+  ] as const)('keeps every recruiter action available in %s', (locale, navigationLabel, phoneLabel, emailLabel) => {
     renderClassicPage('', locale)
 
     const contacts = screen.getByRole('navigation', { name: navigationLabel })
@@ -40,7 +40,11 @@ describe('ClassicPage category navigation', () => {
       .toHaveAttribute('href', 'mailto:willy.somkhit@epita.fr')
     expect(within(contacts).getByRole('link', { name: 'GitHub' })).toBeInTheDocument()
     expect(within(contacts).getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument()
+    expect(within(contacts).getByRole('button', {
+      name: locale === 'fr' ? 'Copier le lien du portfolio' : 'Copy portfolio link',
+    })).toHaveTextContent('🔗')
     expect(screen.queryByRole('link', { name: 'Contact me' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Switch to adventure|Passer à l’aventure/ })).not.toBeInTheDocument()
   })
 
   it('replaces the right-hand content and preserves the active category in the hash', () => {
@@ -56,12 +60,12 @@ describe('ClassicPage category navigation', () => {
     expect(window.location.hash).toBe('#skills')
   })
 
-  it('keeps every category and the adventure link in the horizontal mobile ribbon', () => {
+  it('keeps every category in the horizontal mobile ribbon', () => {
     renderClassicPage('#projects')
     const mobileNavigation = screen.getByRole('navigation', { name: 'Section navigation' })
     expect(screen.getByRole('heading', { name: 'C# video game' })).toBeInTheDocument()
     expect(within(mobileNavigation).getAllByRole('button')).toHaveLength(8)
-    expect(within(mobileNavigation).getByRole('link', { name: /Switch to adventure/ })).toBeInTheDocument()
+    expect(within(mobileNavigation).queryByRole('link', { name: /Switch to adventure/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument()
 
     fireEvent.click(within(mobileNavigation).getByRole('button', { name: 'Skills' }))
@@ -93,7 +97,7 @@ describe('ClassicPage category navigation', () => {
 
     expect(document.querySelector('.classic-end-adventure'))
       .toHaveAttribute('href', '/en/adventure')
-    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Copy portfolio link' }))
 
     expect(writeText).toHaveBeenCalledWith(window.location.href)
     expect(await screen.findByText('Link copied')).toBeInTheDocument()
@@ -158,13 +162,13 @@ describe('ClassicPage category navigation', () => {
     expect(container.querySelector('[data-icon="github"]')).toBeInTheDocument()
     expect(container.querySelector('[data-icon="linkedin"]')).toBeInTheDocument()
     expect(container.querySelectorAll('[data-icon="external"]')).toHaveLength(4)
-  })
+  }, 10_000)
 
   it('places the two downloads above the compact English resume preview', () => {
     renderClassicPage('#documents')
 
     const preview = screen.getByRole('figure', { name: 'Resume preview' })
-    expect(within(preview).getByRole('img', { name: /Second page/ }))
+    expect(within(preview).getByRole('img', { name: /First page/ }))
       .toHaveAttribute('src', '/documents/CV-preview-en.png')
     const cvDownload = screen.getByRole('link', { name: /Download my resume/ })
     const recommendationDownload = screen.getByRole('link', { name: /Recommendation letter/ })

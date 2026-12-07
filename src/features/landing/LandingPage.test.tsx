@@ -15,7 +15,7 @@ describe('LandingPage contact', () => {
   it.each([
     ['fr', 'Contacts', 'Téléphone', 'E-mail'],
     ['en', 'Contact links', 'Phone', 'Email'],
-  ] as const)('shows all four contact icons below the mode cards in %s', (locale, navigationLabel, phoneLabel, emailLabel) => {
+  ] as const)('shows all five recruiter actions below the mode cards in %s', (locale, navigationLabel, phoneLabel, emailLabel) => {
     render(
       <MemoryRouter>
         <LanguageContext.Provider value={{ locale, setLocale: vi.fn() }}>
@@ -34,6 +34,9 @@ describe('LandingPage contact', () => {
       .toHaveAttribute('href', 'https://github.com/Xyphes')
     expect(within(contacts).getByRole('link', { name: 'LinkedIn' }))
       .toHaveAttribute('href', 'https://www.linkedin.com/in/willy-somkhit/')
+    expect(within(contacts).getByRole('button', {
+      name: locale === 'fr' ? 'Copier le lien du portfolio' : 'Copy portfolio link',
+    })).toHaveTextContent('🔗')
     expect(contacts.parentElement?.previousElementSibling).toHaveClass('mode-grid')
     expect(screen.queryByText(/Portfolio interactif|Interactive portfolio|Une seule source de contenu|One shared content source/))
       .not.toBeInTheDocument()

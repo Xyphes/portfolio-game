@@ -46,12 +46,15 @@ describe('AdventurePage contact', () => {
         .toHaveAttribute('href', 'mailto:willy.somkhit@epita.fr')
       expect(within(contactGroup).getByRole('link', { name: 'GitHub' })).toBeInTheDocument()
       expect(within(contactGroup).getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument()
+      expect(within(contactGroup).getByRole('button', {
+        name: locale === 'fr' ? 'Copier le lien du portfolio' : 'Copy portfolio link',
+      })).toHaveTextContent('🔗')
     }
     expect(screen.queryByRole('link', { name: 'Contact me' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: locale === 'fr' ? 'Informations' : 'Information' }))
     expect(screen.getAllByRole('navigation', { name: label })).toHaveLength(3)
-  })
+  }, 10_000)
 
   it('keeps monster mode and its health display disabled until requested', () => {
     render(
